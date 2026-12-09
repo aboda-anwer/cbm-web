@@ -54,8 +54,8 @@
   .alert.red { background:#fdeaea; border-color:#e3a8a8; color:#8c1d1d; }
   .alert.amber { background:#fff3d4; border:1px solid #e2b24a; color:#6b4a06; }
   #basis { display:flex; gap:5px; margin-top:2px; }
-  #basis span { flex:1 1 0; min-width:0; text-align:center; font-size:11.5px; padding:8px 2px; border-radius:9px; background:#f2f5f7; border:1px solid #e2e9ed; color:#5d6b78; white-space:nowrap; overflow:hidden; }
-  #basis span.on { background:#0b4f4a; color:#fff; border-color:#0b4f4a; font-weight:700; }
+  #basis button { flex:1 1 0; min-width:0; text-align:center; font-size:11.5px; padding:8px 2px; border-radius:9px; background:#f2f5f7; border:1px solid #e2e9ed; color:#5d6b78; white-space:nowrap; overflow:hidden; }
+  #basis button.on { background:#0b4f4a; color:#fff; border-color:#0b4f4a; font-weight:700; }
   .tscroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
   #tbl { table-layout:fixed; width:100%; min-width:322px; }
   #tbl td.num, #tbl th.num { text-align:right; white-space:nowrap; direction:ltr; }
@@ -109,22 +109,22 @@
     <h2>الحاوية</h2>
     <div class="grid2">
       <div><label>النوع</label>
-        <select id="ct">
+        <select id="ct" aria-label="نوع الحاوية">
           <option value="20">20 قدم</option>
           <option value="40">40 قدم</option>
           <option value="40hc" selected>40 هاي كيوب</option>
           <option value="45hc">45 هاي كيوب</option>
         </select>
       </div>
-      <div><label>هدف تخطيط الوزن (كجم)</label><input id="cap" dir="ltr" value="28500" inputmode="decimal"></div>
+      <div><label>هدف تخطيط الوزن (كجم)</label><input id="cap" aria-label="هدف تخطيط الوزن بالكجم" dir="ltr" value="28500" inputmode="decimal"></div>
     </div>
     <div class="grid2" style="margin-top:8px">
-      <div><label>سعر شحن الحاوية (دولار)</label><input id="fr" dir="ltr" placeholder="0" inputmode="decimal"></div>
-      <div><label>سعر الدولار اليوم (جنيه)</label><input id="fx" dir="ltr" placeholder="0" inputmode="decimal"></div>
+      <div><label>سعر شحن الحاوية (دولار)</label><input id="fr" aria-label="سعر شحن الحاوية بالدولار" dir="ltr" placeholder="0" inputmode="decimal"></div>
+      <div><label>سعر الدولار اليوم (جنيه)</label><input id="fx" aria-label="سعر الدولار اليوم بالجنيه" dir="ltr" placeholder="0" inputmode="decimal"></div>
     </div>
     <div style="margin-top:8px"><label>توزيع النولون على الأصناف</label>
       <div id="basis">
-        <span data-b="vol" class="on">بالحجم</span><span data-b="kg">بالوزن</span><span data-b="mix">مزيج 50/50</span>
+        <button type="button" data-b="vol" class="on">بالحجم</button><button type="button" data-b="kg">بالوزن</button><button type="button" data-b="mix">مزيج 50/50</button>
       </div>
     </div>
     <div id="ceilwarn"></div>
@@ -142,13 +142,13 @@
     <button class="ghost" id="formBtn" style="width:100%;font-size:12.5px;padding:10px 6px;margin:10px 0 0">إضافة صنف — اضغط للفتح</button>
     <div id="formBox" style="display:none">
       <div class="form" style="margin-top:10px">
-        <div class="fld c6"><label>اسم الصنف</label><input id="n" placeholder="كرتونة زيت 12×1 لتر"></div>
+        <div class="fld c6"><label>اسم الصنف</label><input id="n" aria-label="اسم الصنف" placeholder="كرتونة زيت 12×1 لتر"></div>
         <div class="fld c3"><label>نوع الوحدة</label>
-          <select id="u"><option>كرتونة</option><option>بستلة</option><option>جيركن</option><option>برميل</option><option>عبوة</option><option>أخرى</option></select>
+          <select id="u" aria-label="نوع الوحدة"><option>كرتونة</option><option>بستلة</option><option>جيركن</option><option>برميل</option><option>عبوة</option><option>أخرى</option></select>
         </div>
-        <div class="fld c3"><label>الكمية (وحدات)</label><input id="q" dir="ltr" placeholder="480" inputmode="decimal"></div>
-        <div class="fld c3"><label>حجم الوحدة (م³)</label><input id="vol" dir="ltr" placeholder="0.023" inputmode="decimal"></div>
-        <div class="fld c3"><label>وزن الوحدة (كجم)</label><input id="kg" dir="ltr" placeholder="12.5" inputmode="decimal"></div>
+        <div class="fld c3"><label>الكمية (وحدات)</label><input id="q" aria-label="الكمية بالوحدات" dir="ltr" placeholder="480" inputmode="decimal"></div>
+        <div class="fld c3"><label>حجم الوحدة (م³)</label><input id="vol" aria-label="حجم الوحدة بالمتر المكعب" dir="ltr" placeholder="0.023" inputmode="decimal"></div>
+        <div class="fld c3"><label>وزن الوحدة (كجم)</label><input id="kg" aria-label="وزن الوحدة بالكجم" dir="ltr" placeholder="12.5" inputmode="decimal"></div>
         <div class="c6"><button class="primary" id="add" style="height:42px">إضافة الصنف</button></div>
       </div>
       <div class="hint">CBM الصنف = حجم الوحدة × الكمية من غير تقريب قبل الضرب. الوزن المستخدم في الحمولة هو وزن الوحدة × الكمية.</div>
@@ -162,7 +162,7 @@
   <div class="card">
     <h2>الشحنات المحفوظة</h2>
     <div class="saverow">
-      <div class="fld"><label>اسم الشحنة</label><input id="sname" placeholder="مثال: شحم ام بي — ديسمبر"></div>
+      <div class="fld"><label>اسم الشحنة</label><input id="sname" aria-label="اسم الشحنة" placeholder="مثال: شحم ام بي — ديسمبر"></div>
       <button class="primary" id="sbtn">حفظ</button>
     </div>
     <div id="slist"></div>
@@ -297,7 +297,7 @@ function render(){
     const tr = document.createElement('tr');
     tr.innerHTML = '<td class="delcell"><button class="del" data-i="'+i+'" aria-label="حذف">×</button></td>'
       + '<td class="nm">'+esc(it.name)+'<small>'+esc(it.u||'وحدة')+' · '+fmt(it.kgW,2)+' كجم/وحدة · '+fmt(it.vol,4)+' م³/وحدة</small></td>'
-      + '<td class="num"><input class="qtyin" data-q="'+i+'" dir="ltr" inputmode="numeric" value="'+it.q+'"></td>'
+      + '<td class="num"><input class="qtyin" aria-label="الكمية" data-q="'+i+'" dir="ltr" inputmode="numeric" value="'+it.q+'"></td>'
       + '<td class="num">'+fmt(it.cbm,2)+'</td>'
       + '<td class="num nowrap">'+(baseUsd? fmt(it._usd,2) : '—')+'<span class="pc">'+(it._sh*100).toFixed(0)+'%</span></td>'
       + '<td class="num nowrap">'+(totalEGP? fmt(it._egp,0) : '—')+'</td>';
@@ -351,7 +351,7 @@ function applySnap(o){
   $('fx').value = meta.fx || '';
   cap = (o.cap>0? o.cap : limitOf(CONT[ct]));
   $('cap').value = cap;
-  document.querySelectorAll('#basis span').forEach(x=>x.classList.toggle('on', x.dataset.b===meta.basis));
+  document.querySelectorAll('#basis button').forEach(x=>x.classList.toggle('on', x.dataset.b===meta.basis));
   render();
 }
 function shipMeta(o){
@@ -411,9 +411,9 @@ $('ct').onchange = () => {
   render();
 };
 ['cap','fr','fx'].forEach(id => { $(id).oninput = () => render(); });
-document.querySelectorAll('#basis span').forEach(sp=>{
+document.querySelectorAll('#basis button').forEach(sp=>{
   sp.onclick = () => {
-    document.querySelectorAll('#basis span').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('#basis button').forEach(x=>x.classList.remove('on'));
     sp.classList.add('on'); meta.basis = sp.dataset.b; render();
   };
 });
@@ -431,7 +431,7 @@ $('mClear').onclick = () => {
   ct = '40hc';
   $('ct').value = ct; $('fr').value=''; $('fx').value='';
   cap = Math.min(28500, limitOf(CONT[ct])); $('cap').value = cap;
-  document.querySelectorAll('#basis span').forEach(x=>x.classList.toggle('on', x.dataset.b==='vol'));
+  document.querySelectorAll('#basis button').forEach(x=>x.classList.toggle('on', x.dataset.b==='vol'));
   render();
 };
 
@@ -441,7 +441,7 @@ $('ct').value = ct;
 $('cap').value = cap;
 $('fr').value = meta.fr || '';
 $('fx').value = meta.fx || '';
-document.querySelectorAll('#basis span').forEach(x=>x.classList.toggle('on', x.dataset.b===meta.basis));
+document.querySelectorAll('#basis button').forEach(x=>x.classList.toggle('on', x.dataset.b===meta.basis));
 render();
 </script>
 </body>
