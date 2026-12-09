@@ -280,6 +280,7 @@ function render(){
   $('tK').textContent = t.kg.toLocaleString('en-US',{maximumFractionDigits:1});
 
   const fr = num($('fr').value), fx = num($('fx').value);
+  meta.fr = fr; meta.fx = fx;
   const cont = containersNeeded(t, usableVol, capNow);
   const baseUsd = cont*fr;
   const totalEGP = baseUsd*fx;
