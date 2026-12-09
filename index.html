@@ -57,14 +57,14 @@
   #basis button { flex:1 1 0; min-width:0; text-align:center; font-size:11.5px; padding:8px 2px; border-radius:9px; background:#f2f5f7; border:1px solid #e2e9ed; color:#5d6b78; white-space:nowrap; overflow:hidden; }
   #basis button.on { background:#0b4f4a; color:#fff; border-color:#0b4f4a; font-weight:700; }
   .tscroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  #tbl { table-layout:fixed; width:100%; min-width:322px; }
+  #tbl { table-layout:fixed; width:100%; min-width:300px; }
   #tbl td.num, #tbl th.num { text-align:right; white-space:nowrap; direction:ltr; }
   #tbl td.delcell { padding:0; text-align:center; }
   #tbl .del { color:#b03030; font-size:13px; background:none; padding:4px 6px; font-weight:700; }
   #tbl .pc { display:block; font-size:9.5px; color:#7b8794; }
   #tbl td.nm { font-size:11.5px; line-height:1.35; word-break:normal; overflow-wrap:break-word; }
   #tbl td.nm small { display:block; color:#8b98a4; font-size:9.5px; margin-top:2px; }
-  .qtyin { width:60px; padding:5px 6px; font-size:13px; text-align:center; }
+  .qtyin { width:44px; padding:5px 3px; font-size:13px; text-align:center; }
   .form { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:9px 8px; align-items:end; }
   .form > * { min-width:0; }
   .c2 { grid-column:span 2; } .c3 { grid-column:span 3; } .c6 { grid-column:span 6; }
@@ -133,7 +133,7 @@
   <div class="card">
     <div class="tscroll">
       <table id="tbl">
-        <colgroup><col style="width:20px"><col><col style="width:56px"><col style="width:50px"><col style="width:72px"><col style="width:72px"></colgroup>
+        <colgroup><col style="width:18px"><col><col style="width:46px"><col style="width:44px"><col style="width:64px"><col style="width:64px"></colgroup>
         <thead><tr><th></th><th>الصنف</th><th class="num">الكمية</th><th class="num">CBM</th><th class="num">نولون (دولار)</th><th class="num">نولون (جنيه)</th></tr></thead>
         <tbody></tbody>
       </table>
@@ -209,6 +209,7 @@ const num = v => {
   return isFinite(x)?x:0;
 };
 const fmt = (n,d=2) => (isFinite(n)?n:0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const m3 = v => (isFinite(v)?v:0).toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
 const fmt0 = n => (isFinite(n)?n:0).toLocaleString('en-US',{maximumFractionDigits:0});
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
@@ -297,7 +298,7 @@ function render(){
   items.forEach((it,i)=>{
     const tr = document.createElement('tr');
     tr.innerHTML = '<td class="delcell"><button class="del" data-i="'+i+'" aria-label="حذف">×</button></td>'
-      + '<td class="nm">'+esc(it.name)+'<small>'+esc(it.u||'وحدة')+' · '+fmt(it.kgW,2)+' كجم/وحدة · '+fmt(it.vol,4)+' م³/وحدة</small></td>'
+      + '<td class="nm">'+esc(it.name)+'<small>'+esc(it.u||'وحدة')+' · '+fmt(it.kgW,2)+' كجم · '+m3(it.vol)+' م³</small></td>'
       + '<td class="num"><input class="qtyin" aria-label="الكمية" data-q="'+i+'" dir="ltr" inputmode="numeric" value="'+it.q+'"></td>'
       + '<td class="num">'+fmt(it.cbm,2)+'</td>'
       + '<td class="num nowrap">'+(baseUsd? fmt(it._usd,2) : '—')+'<span class="pc">'+(it._sh*100).toFixed(0)+'%</span></td>'
