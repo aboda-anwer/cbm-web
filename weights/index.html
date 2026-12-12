@@ -47,18 +47,19 @@
     padding:10px 12px;display:flex;align-items:center;gap:10px;
   }
   .row .info{flex:1;min-width:0}
-  .row .name{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .name{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .row .name .pen{font-size:11px;color:#b3bdb7;font-weight:400}
   .row .sub{font-size:12px;color:var(--muted);margin-top:1px}
   .row .rowtotal{font-size:13px;color:var(--green);font-weight:700;margin-top:3px}
   .row .rowtotal.zero{color:var(--muted);font-weight:400}
   .qty{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fafbfa}
   .qty button{
-    width:38px;height:42px;border:0;background:#fff;color:var(--green);
+    width:44px;height:46px;border:0;background:#fff;color:var(--green);
     font-size:22px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;
   }
   .qty button:active{background:var(--green-soft)}
   .qty input{
-    width:52px;height:42px;border:0;border-right:1px solid var(--line);border-left:1px solid var(--line);
+    width:56px;height:46px;border:0;border-right:1px solid var(--line);border-left:1px solid var(--line);
     text-align:center;font-size:17px;font-weight:700;background:#fff;color:var(--ink);
     -moz-appearance:textfield;
   }
@@ -320,7 +321,13 @@ function fmt(n) {
       info.className = 'info';
       var name = document.createElement('div');
       name.className = 'name';
-      name.textContent = it.name;
+      var nameTxt = document.createElement('span');
+      nameTxt.textContent = it.name;
+      var pen = document.createElement('span');
+      pen.className = 'pen';
+      pen.textContent = '✎';
+      name.appendChild(nameTxt);
+      name.appendChild(pen);
       var sub = document.createElement('div');
       sub.className = 'sub';
       sub.textContent = 'صافي ' + fmt(it.net) + ' · قائم ' + fmt(it.gross);
@@ -367,9 +374,9 @@ function fmt(n) {
       input.addEventListener('input', function () { setQty(input.value); });
       input.addEventListener('blur', function () { setQty(it.qty); });
 
-      qty.appendChild(minus);
-      qty.appendChild(input);
       qty.appendChild(plus);
+      qty.appendChild(input);
+      qty.appendChild(minus);
 
       row.appendChild(info);
       row.appendChild(qty);
