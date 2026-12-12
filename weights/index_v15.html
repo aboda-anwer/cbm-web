@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1f4e79">
+<title>وزن الحاوية</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Kufi Arabic",Tahoma,sans-serif;background:#eef2f7;color:#14263b;padding-bottom:230px}
+  header{background:#1f4e79;color:#fff;padding:14px 16px;position:relative;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  header h1{margin:0;font-size:17px;font-weight:700}
+  header p{margin:3px 0 0;font-size:12px;opacity:.8}
+  .wrap{padding:10px}
+  .card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(16,40,70,.08)}
+  .row{display:flex;gap:8px;align-items:center}
+  .row+.row{margin-top:8px}
+  .name{flex:1;font-weight:700;font-size:15px}
+  .meta{font-size:11.5px;color:#64748b;margin-top:2px}
+  input[type=number],input[type=text]{font-family:inherit;font-size:15px;padding:8px;border:1.5px solid #cfd8e3;border-radius:9px;width:100%;background:#fff;color:#14263b}
+  input:focus{outline:none;border-color:#1f4e79}
+  .qty{width:88px;text-align:center;font-weight:700;padding:11px 8px;font-size:16px}
+  .tot{min-width:86px;text-align:center;font-weight:700;color:#1f4e79;font-size:14px}
+  .del{background:#fee2e2;color:#b91c1c;border:0;border-radius:9px;width:34px;height:34px;font-size:17px;line-height:1;flex:0 0 auto}
+  .btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;font-family:inherit;font-size:15px;font-weight:700;background:#1f4e79;color:#fff}
+  .btn.ghost{background:#fff;color:#1f4e79;border:1.5px dashed #1f4e79}
+  .foot{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #dbe3ec;padding:10px 12px 14px;box-shadow:0 -3px 12px rgba(16,40,70,.10)}
+  .big{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#475569;margin-bottom:4px}
+  .big b{font-size:20px;color:#14263b}
+  .cap{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12.5px;color:#475569}
+  .cap input{width:70px;text-align:center;padding:5px;font-size:13px}
+  .bar{height:9px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-top:7px}
+  .bar i{display:block;height:100%;background:#1f4e79;width:0;transition:width .25s}
+  .bar.over i{background:#dc2626}
+  .warn{color:#b91c1c;font-weight:700}
+  .ok{color:#047857;font-weight:700}
+  dialog{border:0;border-radius:16px;padding:0;width:min(94vw,420px)}
+  dialog::backdrop{background:rgba(15,30,50,.55)}
+  .dlg{padding:16px}
+  .dlg h2{margin:0 0 12px;font-size:16px}
+  .fld{margin-bottom:10px}
+  .fld label{display:block;font-size:12.5px;color:#475569;margin-bottom:4px}
+  .dlg .row{margin-top:14px}
+  .dlg .row .btn{width:auto;flex:1;padding:11px}
+  .cancel{background:#e2e8f0;color:#14263b}
+
+  .rep{display:none}
+  #toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%);background:#0f766e;color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+  #toast.on{opacity:1}
+  .sitem{display:flex;align-items:center;gap:8px;border:1px solid #dbe3ec;border-radius:11px;padding:9px 10px;margin-bottom:8px}
+  .sitem .sn{flex:1}
+  .sitem .sn b{display:block;font-size:14px}
+  .sitem .sn span{font-size:11px;color:#64748b}
+  .sitem button{border:0;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:12.5px;font-weight:700}
+  .sopen{background:#1f4e79;color:#fff}
+  .sdel{background:#fee2e2;color:#b91c1c}
+  .cur{background:#ecfdf5;border-color:#0f766e}
+  #printBtn{margin-bottom:10px;background:#0f766e}
+  @media print{
+    @page{size:A4;margin:14mm 12mm}
+    body{background:#fff;padding:0}
+    header,.foot,#list,#addBtn,#printBtn,.wrap{display:none !important}
+    .rep{display:block !important}
+    .rep h1{font-size:20px;margin:0 0 2px;color:#14263b}
+    .rep .sub{font-size:11px;color:#64748b;margin-bottom:14px}
+    .rep table{width:100%;border-collapse:collapse;font-size:11.5px}
+    .rep th{background:#1f4e79;color:#fff;padding:7px 6px;border:1px solid #1f4e79;text-align:center}
+    .rep td{padding:6px;border:1px solid #cbd5e1;text-align:center}
+    .rep td.name{text-align:right;font-weight:700}
+    .rep tr:nth-child(even) td{background:#f1f5f9}
+    .rep .sum{margin-top:12px;border:1.5px solid #1f4e79;border-radius:8px;padding:10px 12px}
+    .rep .sum div{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0}
+    .rep .sum b{font-size:14px}
+    .rep .note{margin-top:10px;font-size:10px;color:#64748b}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>وزن الحاوية</h1>
+  <p>اكتب الكمية وهو يحسب الوزن لوحده</p>
+</header>
+
+<div class="wrap" id="list"></div>
+
+<div class="wrap">
+  <button class="btn" id="printBtn">تقرير صورة</button>
+  <button class="btn ghost" id="addBtn">+ إضافة صنف</button>
+</div>
+
+<div class="foot">
+  <div class="big"><span>إجمالي الحاوية</span><b><span id="tons">0.000</span> طن</b></div>
+  <div class="big" style="margin:0"><span>بالكيلو</span><span><b id="kgs">0</b> كجم</span></div>
+  <div class="bar" id="bar"><i></i></div>
+  <div class="row" style="margin-top:9px">
+    <button class="btn" id="saveBtn" style="padding:11px;background:#0f766e;flex:1">حفظ</button>
+    <button class="btn" id="savedBtn" style="padding:11px;background:#475569;flex:1">الحاويات المحفوظة</button>
+  </div>
+  <div class="cap">
+    <span>سعة الحاوية</span>
+    <input type="number" id="capInput" value="25" min="1" step="0.5">
+    <span>طن</span>
+    <span id="capMsg" style="margin-right:auto"></span>
+  </div>
+</div>
+
+
+<div class="rep" id="rep"></div>
+<div id="toast"></div>
+
+<dialog id="nameDlg">
+  <div class="dlg">
+    <h2>اسم الحاوية</h2>
+    <div class="fld"><label>اكتب اسم تفتكرها بيه</label><input type="text" id="saveName" placeholder="مثال: حاوية مارس ١"></div>
+    <div class="row">
+      <button class="btn cancel" id="nameCancel">إلغاء</button>
+      <button class="btn" id="nameOk">حفظ</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="savedDlg">
+  <div class="dlg">
+    <h2>الحاويات المحفوظة</h2>
+    <div id="savedList" style="max-height:52vh;overflow:auto"></div>
+    <div class="row"><button class="btn cancel" id="savedClose">إغلاق</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlg">
+  <div class="dlg">
+    <h2 id="dlgTitle">إضافة صنف</h2>
+    <div class="fld"><label>اسم الصنف</label><input type="text" id="fName" placeholder="مثال: MP 16 كيلو"></div>
+    <div class="fld"><label>وزن الوحدة / الكرتونة (كجم)</label><input type="number" id="fGross" inputmode="decimal" step="0.01" placeholder="16.2"></div>
+    <div class="row">
+      <button class="btn cancel" id="dlgCancel">إلغاء</button>
+      <button class="btn" id="dlgSave">حفظ</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const KEY = 'container_weights_v1';
+const DEFAULTS = [
+  {name:'ZKF', net:14, gross:14.35, qty:0},
+  {name:'MP 16 كيلو', net:16, gross:16.20, qty:0},
+  {name:'MP نص كيلو', net:0.5, gross:6.60, qty:0},
+  {name:'بستلة حرارية 16 كيلو', net:16, gross:16.20, qty:0},
+  {name:'حراري كيلو', net:1, gross:12.60, qty:0},
+  {name:'خرطوش EP', net:4.5, gross:4.50, qty:0},
+  {name:'EP بستلة 16 كيلو', net:16, gross:16.20, qty:0},
+  {name:'EP كيلو', net:1, gross:12.60, qty:0}
+];
+
+let state = load();
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      if(Array.isArray(p.items) && p.items.length) return p;
+    }
+  }catch(e){}
+  return {items: DEFAULTS.map(x=>({...x})), cap:25};
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+
+const nf = n => (Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const unitW = it => Number(it.gross) || Number(it.net) || 0;
+
+function render(){
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  state.items.forEach((it, i) => {
+    const total = (Number(it.qty)||0) * unitW(it);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="row">
+        <div style="flex:1">
+          <div class="name">${escapeHtml(it.name)}</div>
+          <div class="meta">الوزن للوحدة ${nf(unitW(it))} كجم</div>
+        </div>
+        <button class="del" data-reset="${i}" aria-label="تصفير">✕</button>
+      </div>
+      <div class="row">
+        <input class="qty" type="number" inputmode="numeric" min="0" step="1" value="${it.qty||''}" placeholder="0" data-qty="${i}">
+        <div class="tot">${total ? nf(total) + ' كجم' : '—'}</div>
+      </div>`;
+    list.appendChild(card);
+  });
+  updateTotals();
+}
+
+function updateTotals(){
+  let kg = 0;
+  state.items.forEach(it => { kg += (Number(it.qty)||0) * unitW(it); });
+  const tons = kg/1000;
+  document.getElementById('kgs').textContent = nf(kg);
+  document.getElementById('tons').textContent = tons.toLocaleString('en-US',{minimumFractionDigits:3, maximumFractionDigits:3});
+  const cap = Number(document.getElementById('capInput').value)||0;
+  const pct = cap ? Math.min(100, (tons/cap)*100) : 0;
+  const bar = document.getElementById('bar');
+  bar.querySelector('i').style.width = pct + '%';
+  bar.classList.toggle('over', cap && tons > cap);
+  const msg = document.getElementById('capMsg');
+  if(!cap){ msg.textContent = ''; }
+  else if(tons > cap){ msg.className='warn'; msg.textContent = 'زيادة ' + (tons-cap).toFixed(3) + ' طن'; }
+  else { msg.className='ok'; msg.textContent = 'فاضل ' + (cap-tons).toFixed(3) + ' طن'; }
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+document.getElementById('list').addEventListener('focusin', e => {
+  if(e.target.dataset.qty !== undefined){ try{ e.target.select(); }catch(_){} }
+});
+document.getElementById('list').addEventListener('input', e => {
+  const i = e.target.dataset.qty;
+  if(i !== undefined){
+    state.items[i].qty = e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)||0);
+    save();
+    const card = e.target.closest('.card');
+    const total = (Number(state.items[i].qty)||0) * unitW(state.items[i]);
+    card.querySelector('.tot').textContent = total ? nf(total) + ' كجم' : '—';
+    updateTotals();
+  }
+});
+document.getElementById('list').addEventListener('click', e => {
+  const i = e.target.dataset.reset;
+  if(i !== undefined){
+    state.items[i].qty = 0;
+    save(); render();
+  }
+});
+
+const dlg = document.getElementById('dlg');
+document.getElementById('addBtn').onclick = () => {
+  document.getElementById('dlgTitle').textContent = 'إضافة صنف';
+  document.getElementById('fName').value = '';
+  document.getElementById('fGross').value = '';
+  dlg.showModal();
+};
+document.getElementById('dlgCancel').onclick = () => dlg.close();
+document.getElementById('dlgSave').onclick = () => {
+  const name = document.getElementById('fName').value.trim();
+  const gross = Number(document.getElementById('fGross').value);
+  if(!name){ alert('اكتب اسم الصنف'); return; }
+  if(!(gross > 0)){ alert('اكتب وزن الوحدة'); return; }
+  state.items.push({name, gross, qty:0});
+  save(); dlg.close(); render();
+};
+
+document.getElementById('capInput').addEventListener('input', e => {
+  state.cap = Number(e.target.value)||0;
+  save(); updateTotals();
+});
+
+
+function buildReport(){
+  const rows = state.items.filter(it => (Number(it.qty)||0) > 0);
+  const use = rows.length ? rows : state.items;
+  let kg = 0, units = 0;
+  use.forEach(it => { kg += (Number(it.qty)||0)*unitW(it); units += (Number(it.qty)||0); });
+  const tons = kg/1000;
+  const cap = Number(state.cap)||0;
+  const d = new Date();
+  const date = d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  let t = '<h1>تقرير وزن الحاوية</h1>';
+  t += '<div class="sub">التاريخ: ' + date + (rows.length ? '' : ' — لا توجد كميات مدخلة، التقرير يعرض الأصناف فقط') + '</div>';
+  t += '<table><thead><tr><th>#</th><th>الصنف</th><th>وزن الوحدة (كجم)</th><th>الكمية</th><th>إجمالي الوزن (كجم)</th></tr></thead><tbody>';
+  use.forEach((it,i) => {
+    const q = Number(it.qty)||0;
+    const tot = q*unitW(it);
+    t += '<tr><td>' + (i+1) + '</td><td class="name">' + escapeHtml(it.name) + '</td><td>' + nf(unitW(it)) + '</td><td>' + q + '</td><td>' + nf(tot) + '</td></tr>';
+  });
+  t += '</tbody></table>';
+  t += '<div class="sum">';
+  t += '<div><span>عدد الوحدات</span><b>' + units + '</b></div>';
+  t += '<div><span>إجمالي الوزن</span><b>' + nf(kg) + ' كجم</b></div>';
+  t += '<div><span>إجمالي الوزن بالطن</span><b>' + tons.toFixed(3) + ' طن</b></div>';
+  if(cap) t += '<div><span>سعة الحاوية</span><b>' + cap + ' طن</b></div>';
+  if(cap) t += '<div><span>' + (tons>cap ? 'زيادة عن السعة' : 'المتبقي من السعة') + '</span><b>' + Math.abs(cap-tons).toFixed(3) + ' طن</b></div>';
+  t += '</div>';
+  t += '<div class="note">الأوزان محسوبة على وزن الوحدة/الكرتونة كما هي مسجلة في البرنامج.</div>';
+  document.getElementById('rep').innerHTML = t;
+}
+document.getElementById('printBtn').onclick = () => {
+  let dataUrl = '', fname = '';
+  try {
+    const img = buildReportImage();
+    dataUrl = img.dataUrl; fname = img.fileName;
+  } catch (e) {
+    toast('مش قادر أعمل الصورة');
+    return;
+  }
+  if (window.AndroidReport && window.AndroidReport.saveImage) {
+    let uri = '';
+    try { uri = window.AndroidReport.saveImage(dataUrl, fname); } catch (e) { uri = ''; }
+    if (uri) {
+      toast('الصورة اتحفطت في معرض الصور › ContainerWeight');
+      setTimeout(() => { try { window.AndroidReport.shareImage(uri); } catch (e) {} }, 350);
+    } else {
+      toast('مش قادر أحفط الصورة — راجع صلاحية التخزين');
+    }
+  } else {
+    const a = document.createElement('a');
+    a.href = dataUrl; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('الصورة نزلت: ' + fname);
+  }
+};
+
+
+
+
+
+/* ===== تقرير صورة (PNG) مرسوم على canvas ===== */
+function reportStamp(){
+  const d = new Date();
+  const p = n => (n < 10 ? '0' + n : '' + n);
+  return d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+}
+function fitText(g, text, maxW){
+  let s = String(text);
+  if (g.measureText(s).width <= maxW) return s;
+  while (s.length > 1 && g.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+  return s + '…';
+}
+function buildReportImage(){
+  const rows = state.items.filter(it => (Number(it.qty)||0) > 0);
+  const use = rows.length ? rows : state.items;
+  let kg = 0, units = 0;
+  use.forEach(it => { const q = Number(it.qty)||0; kg += q*unitW(it); units += q; });
+  const tons = kg/1000;
+  const cap = Number(state.cap)||0;
+  const over = cap ? tons > cap : false;
+  const d = new Date();
+  const date = d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  let shipName = '';
+  if (currentId) { const rec = saved.find(x => x.id === currentId); if (rec) shipName = rec.name; }
+
+  const W = 1080, PAD = 40, TW = W - 2*PAD;
+  const bandH = 112, tableTop = bandH + 28, headH = 84, rowH = 80;
+  const TILE_H = 116, TILE_GAP = 16;
+  const gridRows = cap ? 3 : 2;
+  const gridH = gridRows*TILE_H + (gridRows-1)*TILE_GAP;
+  const H = tableTop + headH + use.length*rowH + 28 + gridH + 58;
+
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  g.direction = 'rtl';
+  g.textBaseline = 'middle';
+  const FONT = '"Noto Kufi Arabic","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,sans-serif';
+  const font = (size, weight) => (weight ? weight + ' ' : '') + size + 'px ' + FONT;
+
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+
+  /* header band */
+  g.fillStyle = '#1f4e79'; g.fillRect(0, 0, W, bandH);
+  g.textAlign = 'right'; g.fillStyle = '#ffffff';
+  g.font = font(42, '700');
+  g.fillText('تقرير وزن الحاوية', W - PAD, 44);
+  g.font = font(27, '400'); g.fillStyle = 'rgba(255,255,255,.92)';
+  g.fillText(fitText(g, date + (shipName ? ' · ' + shipName : ''), TW), W - PAD, 88);
+
+  /* columns, right to left: name | qty | unit | total */
+  const xR = W - PAD;
+  const bName = xR - 400;
+  const bQty  = bName - 140;
+  const bUnit = bQty - 200;
+  const bLeft = PAD;
+  const mid = (a, b) => (a + b) / 2;
+
+  /* header row */
+  const hy = tableTop;
+  g.fillStyle = '#1f4e79'; g.fillRect(PAD, hy, TW, headH);
+  g.fillStyle = '#ffffff'; g.font = font(29, '700'); g.textAlign = 'center';
+  const hmid = hy + headH/2;
+  g.fillText('الصنف', mid(xR, bName), hmid);
+  g.fillText('الكمية', mid(bName, bQty), hmid);
+  g.fillText('وزن الوحدة', mid(bQty, bUnit), hmid);
+  g.fillText('الإجمالي (كجم)', mid(bUnit, bLeft), hmid);
+  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2;
+  [bName, bQty, bUnit].forEach(x => {
+    g.beginPath(); g.moveTo(x, hy + 15); g.lineTo(x, hy + headH - 15); g.stroke();
+  });
+
+  /* body rows */
+  const bodyTop = hy + headH;
+  const bodyH = use.length*rowH;
+  use.forEach((it, i) => {
+    const q = Number(it.qty)||0;
+    const y = bodyTop + i*rowH;
+    if (i % 2 === 1) { g.fillStyle = '#f2f6fb'; g.fillRect(PAD, y, TW, rowH); }
+    g.strokeStyle = '#d8e2ee'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(PAD, y + rowH); g.lineTo(xR, y + rowH); g.stroke();
+    const ty = y + rowH/2;
+    g.textAlign = 'right'; g.fillStyle = '#14263b'; g.font = font(34, '700');
+    g.fillText(fitText(g, it.name, 400 - 34), xR - 17, ty);
+    g.textAlign = 'center'; g.fillStyle = '#0f172a'; g.font = font(32, '700');
+    g.fillText(String(q), mid(bName, bQty), ty);
+    g.fillText(nf(unitW(it)), mid(bQty, bUnit), ty);
+    g.fillText(nf(q*unitW(it)), mid(bUnit, bLeft), ty);
+  });
+  g.strokeStyle = '#e4ecf4'; g.lineWidth = 1.5;
+  [bName, bQty, bUnit].forEach(x => {
+    g.beginPath(); g.moveTo(x, bodyTop); g.lineTo(x, bodyTop + bodyH); g.stroke();
+  });
+  g.strokeStyle = '#1f4e79'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(PAD, bodyTop + bodyH); g.lineTo(xR, bodyTop + bodyH); g.stroke();
+
+  /* totals: centred stat tiles, label over number */
+  const gy = bodyTop + bodyH + 28;
+  const half = (TW - TILE_GAP) / 2;
+  const tile = (x, y, w, label, value, hero, danger) => {
+    g.fillStyle = danger ? '#fdeaea' : (hero ? '#e9f2fb' : '#f4f8fc');
+    g.fillRect(x, y, w, TILE_H);
+    g.strokeStyle = danger ? '#efc4c4' : (hero ? '#b9d3ea' : '#c9dbee'); g.lineWidth = 2;
+    g.strokeRect(x + 1, y + 1, w - 2, TILE_H - 2);
+    const cx = x + w/2;
+    g.textAlign = 'center';
+    g.fillStyle = danger ? '#a52020' : '#475569'; g.font = font(26, '400');
+    g.fillText(fitText(g, label, w - 40), cx, y + 34);
+    g.fillStyle = danger ? '#b91c1c' : '#14263b'; g.font = font(hero ? 54 : 46, '700');
+    g.fillText(value, cx, y + 80);
+  };
+  tile(PAD, gy, half, 'إجمالي الوزن (كجم)', nf(kg), true, false);
+  tile(PAD + half + TILE_GAP, gy, half, 'إجمالي الوزن (طن)', tons.toFixed(3), true, false);
+  const gy2 = gy + TILE_H + TILE_GAP;
+  tile(PAD, gy2, cap ? half : TW, 'عدد الوحدات', nf(units), false, false);
+  if (cap) {
+    tile(PAD + half + TILE_GAP, gy2, half, 'سعة الحاوية (طن)', nf(cap), false, false);
+    tile(PAD, gy2 + TILE_H + TILE_GAP, TW,
+         over ? 'زيادة عن السعة (طن)' : 'المتبقي من السعة (طن)',
+         Math.abs(cap - tons).toFixed(3), false, over);
+  }
+
+  g.textAlign = 'center'; g.fillStyle = '#7c8da3'; g.font = font(22, '400');
+  g.fillText('الوزن محسوب على وزن الوحدة × الكمية', W/2, gy + gridH + 30);
+
+  return { dataUrl: cv.toDataURL('image/png'),
+           fileName: 'container-report-' + reportStamp() + '.png',
+           totals: { kg: kg, tons: tons, units: units, cap: cap } };
+}
+
+const SKEY = 'container_saved_v1';
+let saved = loadSaved();
+let currentId = null;
+
+function loadSaved(){
+  try{ const r = localStorage.getItem(SKEY); if(r){ const p = JSON.parse(r); if(Array.isArray(p)) return p; } }catch(e){}
+  return [];
+}
+function persistSaved(){ try{ localStorage.setItem(SKEY, JSON.stringify(saved)); }catch(e){} }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'), 1500);
+}
+
+document.getElementById('saveBtn').onclick = () => {
+  if(currentId){
+    const rec = saved.find(x=>x.id===currentId);
+    if(rec){
+      rec.items = JSON.parse(JSON.stringify(state.items));
+      rec.cap = state.cap; rec.updated = Date.now();
+      persistSaved(); save(); toast('تم تحديث "' + rec.name + '"'); renderSaved();
+      return;
+    }
+  }
+  const d = new Date();
+  document.getElementById('saveName').value = 'حاوية ' + d.getDate() + '/' + (d.getMonth()+1);
+  document.getElementById('nameDlg').showModal();
+};
+
+document.getElementById('nameCancel').onclick = () => document.getElementById('nameDlg').close();
+document.getElementById('nameOk').onclick = () => {
+  const name = document.getElementById('saveName').value.trim() || ('حاوية ' + Date.now());
+  const rec = {id:'c'+Date.now(), name, items: JSON.parse(JSON.stringify(state.items)), cap: state.cap, updated: Date.now()};
+  saved.unshift(rec); currentId = rec.id;
+  persistSaved(); save();
+  document.getElementById('nameDlg').close();
+  toast('تم حفظ "' + name + '"');
+  renderSaved();
+};
+
+document.getElementById('savedBtn').onclick = () => { renderSaved(); document.getElementById('savedDlg').showModal(); };
+document.getElementById('savedClose').onclick = () => document.getElementById('savedDlg').close();
+
+function renderSaved(){
+  const box = document.getElementById('savedList');
+  if(!saved.length){ box.innerHTML = '<p style="color:#64748b;font-size:13px;margin:4px 0 12px">مفيش حاويات محفوظة لسه.</p>'; return; }
+  box.innerHTML = '';
+  saved.forEach(rec => {
+    let kg = 0; (rec.items||[]).forEach(it => kg += (Number(it.qty)||0)*unitW(it));
+    const d = new Date(rec.updated||Date.now());
+    const el = document.createElement('div');
+    el.className = 'sitem' + (rec.id===currentId ? ' cur' : '');
+    el.innerHTML = '<div class="sn"><b>' + escapeHtml(rec.name) + '</b><span>' + (kg/1000).toFixed(3) + ' طن · ' + d.toLocaleDateString('ar-EG') + '</span></div>' +
+      '<button class="sopen" data-open="' + rec.id + '">فتح</button>' +
+      '<button class="sdel" data-del="' + rec.id + '">حذف</button>';
+    box.appendChild(el);
+  });
+  box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
+    const rec = saved.find(x=>x.id===b.dataset.open);
+    if(!rec) return;
+    state.items = JSON.parse(JSON.stringify(rec.items||[]));
+    state.cap = rec.cap || 25;
+    currentId = rec.id;
+    document.getElementById('capInput').value = state.cap;
+    save(); render();
+    document.getElementById('savedDlg').close();
+    toast('فتحت "' + rec.name + '"');
+  });
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const rec = saved.find(x=>x.id===b.dataset.del);
+    if(!rec) return;
+    if(!confirm('تحذف "' + rec.name + '" نهائي؟')) return;
+    saved = saved.filter(x=>x.id!==rec.id);
+    if(currentId===rec.id) currentId = null;
+    persistSaved(); renderSaved();
+  });
+}
+
+document.getElementById('capInput').value = state.cap || 25;
+render();
+</script>
+</body>
+</html>
